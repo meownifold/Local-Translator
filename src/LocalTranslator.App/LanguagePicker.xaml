@@ -1,0 +1,34 @@
+<UserControl
+    x:Class="LocalTranslator.App.LanguagePicker"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="LanguageOptionStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+        </Style>
+    </UserControl.Resources>
+    <Button x:Name="PickerButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="SelectionLabel" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <FontIcon Grid.Column="1" Glyph="&#xE70D;" FontSize="10" />
+        </Grid>
+        <Button.Flyout>
+            <Flyout x:Name="OptionsFlyout" Placement="BottomEdgeAlignedRight" Opening="OnOpening" Opened="OnOpened">
+                <StackPanel Width="224" Spacing="8">
+                    <TextBox x:Name="SearchBox" PlaceholderText="" TextChanged="OnSearchChanged"
+                             AutomationProperties.Name="" />
+                    <ScrollViewer x:Name="ResultsScroll" MaxHeight="290" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="ResultsPanel" Spacing="2" />
+                    </ScrollViewer>
+                </StackPanel>
+            </Flyout>
+        </Button.Flyout>
+    </Button>
+</UserControl>

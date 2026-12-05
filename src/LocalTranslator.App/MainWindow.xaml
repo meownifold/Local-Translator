@@ -1,0 +1,227 @@
+<Window
+    x:Class="LocalTranslator.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:LocalTranslator.App"
+    xmlns:automation="using:Microsoft.UI.Xaml.Automation"
+    Title="">
+    <Grid x:Name="WindowRoot" Background="{ThemeResource LayerFillColorAltBrush}">
+        <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+                      HorizontalContentAlignment="Stretch">
+            <Grid Width="{Binding ActualWidth, ElementName=WindowRoot}" MaxWidth="1140"
+                  HorizontalAlignment="Center" Padding="24,22,24,24" RowSpacing="18">
+                <Grid.Resources>
+                    <Style x:Key="EditorStyle" TargetType="TextBox">
+                        <Setter Property="FontSize" Value="18" />
+                        <Setter Property="Padding" Value="14,12" />
+                        <Setter Property="MinHeight" Value="243" />
+                        <Setter Property="Height" Value="268" />
+                        <Setter Property="AcceptsReturn" Value="True" />
+                        <Setter Property="TextWrapping" Value="Wrap" />
+                        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="HorizontalAlignment" Value="Stretch" />
+                    </Style>
+                </Grid.Resources>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid x:Name="Header" ColumnSpacing="12" RowSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <Border Width="42" Height="42" CornerRadius="13"
+                                Background="{ThemeResource AccentFillColorDefaultBrush}">
+                            <TextBlock Text="L" FontSize="21" FontWeight="SemiBold"
+                                       Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock x:Name="AppTitleText" Text="" FontSize="28" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="ServiceControls" Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                                VerticalAlignment="Center">
+                        <Button x:Name="ServiceButton" Click="OnServiceButtonClick" Content=""
+                                MinHeight="36" Padding="14,5" />
+                        <Button x:Name="SettingsButton" MinWidth="36" MinHeight="36"
+                                automation:AutomationProperties.Name=""
+                                ToolTipService.ToolTip="">
+                            <SymbolIcon Symbol="Setting" />
+                            <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedRight">
+                                    <StackPanel Width="300" Spacing="12">
+                                        <TextBlock x:Name="ServiceSettingsLabel" Text="" Style="{StaticResource SubtitleTextBlockStyle}" />
+                                        <TextBox x:Name="PortBox" Header="" Text="18765"
+                                                 TextChanged="OnPortChanged" />
+                                        <TextBlock x:Name="ApiAddressLabel" Text="" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="ApiUrlText" TextWrapping="Wrap"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <Button x:Name="CopyApiButton" Content="" Click="OnCopyApiAddressClick" />
+                                        <Expander x:Name="DiagnosticsExpander" Header="" HorizontalAlignment="Stretch">
+                                            <StackPanel Spacing="6">
+                                                <TextBlock x:Name="RootPathText" TextWrapping="Wrap" />
+                                                <TextBlock x:Name="ModelPathText" TextWrapping="Wrap" />
+                                                <TextBlock x:Name="RuntimePathText" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Expander>
+                                        <TextBlock x:Name="LanguageSettingLabel" Text="" FontWeight="SemiBold" />
+                                        <ComboBox x:Name="LocalePicker" SelectionChanged="OnLocaleChanged" />
+                                        <TextBlock x:Name="ProfileSettingLabel" Text="" FontWeight="SemiBold" />
+                                        <ComboBox x:Name="ProfilePicker" SelectionChanged="OnProfileChanged" />
+                                        <TextBlock x:Name="ProfileStateText" TextWrapping="Wrap"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                    </StackPanel>
+                    <Border x:Name="StatusBadge" Grid.Row="1" Grid.ColumnSpan="2"
+                            Padding="10,5" CornerRadius="16" HorizontalAlignment="Left"
+                            Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Ellipse x:Name="StatusDot" Width="8" Height="8" VerticalAlignment="Center"
+                                     Fill="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Name="ServiceStateText" Text="" FontSize="12" MaxWidth="244"
+                                       TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Grid x:Name="TextWorkspace" Grid.Row="1" ColumnSpacing="12" RowSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="SourceColumn" Width="*" />
+                        <ColumnDefinition x:Name="SwapColumn" Width="Auto" />
+                        <ColumnDefinition x:Name="TargetColumn" Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Border x:Name="SourcePanel" CornerRadius="18" BorderThickness="1"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                        <Grid RowSpacing="6">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid Padding="16,13,16,4" ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid ColumnSpacing="8" VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="SourceLabel" Text="" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="DetectedLanguageText" Grid.Column="1" FontSize="12"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                               ToolTipService.ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                               Visibility="Collapsed" />
+                                </Grid>
+                                <local:LanguagePicker x:Name="SourceLanguageBox" Grid.Column="1" Width="120" />
+                            </Grid>
+                            <TextBox x:Name="SourceTextBox" Grid.Row="1" Margin="4,0,4,4"
+                                     Style="{StaticResource EditorStyle}" PlaceholderText=""
+                                     TextChanged="OnSourceTextChanged"
+                                     automation:AutomationProperties.Name="" />
+                        </Grid>
+                    </Border>
+
+                    <Button x:Name="SwapButton" Grid.Column="1" Content="⇄" Click="OnSwapLanguagesClick"
+                            FontSize="19" Width="38" Height="36" Padding="0" Margin="0,13,0,0"
+                            VerticalAlignment="Top" HorizontalAlignment="Center"
+                            automation:AutomationProperties.Name=""
+                            ToolTipService.ToolTip="" />
+
+                    <Border x:Name="TargetPanel" Grid.Column="2" CornerRadius="18" BorderThickness="1"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}">
+                        <Grid RowSpacing="6">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid Padding="16,13,16,4" ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="TargetLabel" Text="" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <local:LanguagePicker x:Name="TargetLanguageBox" Grid.Column="1" Width="120" />
+                            </Grid>
+                            <TextBox x:Name="ResultTextBox" Grid.Row="1" Margin="4,0,4,4" IsReadOnly="True"
+                                     Style="{StaticResource EditorStyle}" PlaceholderText=""
+                                     automation:AutomationProperties.Name="" />
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Row="2" RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                        <Button x:Name="ClearButton" Content="" MinHeight="40" Click="OnClearClick" />
+                        <Button x:Name="CopyTranslationButton" Content="" MinHeight="40" Click="OnCopyTranslationClick" />
+                        <Button x:Name="TranslateButton" Content="" MinWidth="92" MinHeight="40"
+                                Style="{StaticResource AccentButtonStyle}" IsEnabled="False"
+                                Click="OnTranslateClick" />
+                    </StackPanel>
+                    <TextBlock x:Name="MessageText" Grid.Row="1" TextWrapping="Wrap"
+                               Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                </Grid>
+
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup>
+                        <VisualState x:Name="Wide">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="640" />
+                            </VisualState.StateTriggers>
+                        </VisualState>
+                        <VisualState x:Name="Compact">
+                            <VisualState.StateTriggers>
+                                <AdaptiveTrigger MinWindowWidth="0" />
+                            </VisualState.StateTriggers>
+                            <VisualState.Setters>
+                                <Setter Target="ServiceControls.(Grid.Row)" Value="1" />
+                                <Setter Target="ServiceControls.(Grid.Column)" Value="0" />
+                                <Setter Target="StatusBadge.(Grid.Row)" Value="2" />
+                                <Setter Target="SwapColumn.Width" Value="0" />
+                                <Setter Target="TargetColumn.Width" Value="0" />
+                                <Setter Target="SwapButton.(Grid.Column)" Value="0" />
+                                <Setter Target="SwapButton.(Grid.Row)" Value="1" />
+                                <Setter Target="SwapButton.Margin" Value="0" />
+                                <Setter Target="TargetPanel.(Grid.Column)" Value="0" />
+                                <Setter Target="TargetPanel.(Grid.Row)" Value="2" />
+                                <Setter Target="SourceTextBox.Height" Value="174" />
+                                <Setter Target="SourceTextBox.MinHeight" Value="174" />
+                                <Setter Target="ResultTextBox.Height" Value="174" />
+                                <Setter Target="ResultTextBox.MinHeight" Value="174" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>
