@@ -14,9 +14,14 @@ WinUI, the Kestrel scheduler, and `llama-server` run in separate processes. The 
 | Hy-MT3-1.8B Q4_K_M | `artifacts/model-cache/Hy-MT3-1.8B-Q4_K_M.gguf` | `models\Hy-MT3-1.8B-Q4_K_M.gguf` |
 | llama.cpp b13002, Windows x64, CUDA 12.4 | `artifacts/release/Translator/runtime/llama.cpp` | `runtime\llama.cpp\` |
 
-The 7B GGUF is 8,725,748,608 bytes. Its SHA-256 is `f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849`. Test with the full runtime directory and retain the server, dependent DLLs, and bundled licenses. Resolve model and runtime paths relative to the executable so both can be replaced independently.
+| Model | Bytes | SHA-256 |
+| --- | ---: | --- |
+| 7B Q8_0 | 8,725,748,608 | `f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849` |
+| 1.8B Q4_K_M | 1,348,432,160 | `bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942` |
 
-[Tencent model files](https://huggingface.co/tencent/Hy-MT3-7B-GGUF/tree/main) · [llama.cpp release](https://github.com/ggml-org/llama.cpp/releases/tag/b13002)
+Test with the full runtime directory and retain the server, dependent DLLs, and bundled licenses. Resolve model and runtime paths relative to the executable so both can be replaced independently.
+
+[Tencent 7B](https://huggingface.co/tencent/Hy-MT3-7B-GGUF/tree/main) · [Tencent 1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/tree/main) · [llama.cpp release](https://github.com/ggml-org/llama.cpp/releases/tag/b13002)
 
 ## Desktop and tray
 

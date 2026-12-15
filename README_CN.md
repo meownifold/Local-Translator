@@ -70,6 +70,11 @@ Invoke-RestMethod 'http://127.0.0.1:18765/v3/projects/local:translateText' `
 | `artifacts/model-cache` | 发布所用的模型缓存 |
 | `artifacts/release` | 当前便携版 |
 | `artifacts/verification` | 测试记录和模型对比 |
-| `artifacts/archive` | 历史版本 |
 
 [实施计划](IMPLEMENTATION_PLAN.md)
+
+## 本地存储与 Git
+
+用 Git 提交记录源码变更。Git 会忽略 `artifacts/`、编译产物和 GGUF 文件。新克隆的仓库需要先准备[模型和运行时](IMPLEMENTATION_PLAN.md#model-and-runtime)才能发布。清理旧版本时，请保留模型缓存和当前便携版中的 llama.cpp 运行时。
+
+发布脚本会为每个新便携包复制模型。同一磁盘卷上的本地副本可以通过硬链接共享空间。如果缓存和便携版使用了硬链接，更新模型时请用新文件替换旧文件。原地写入会同时改变两处内容。

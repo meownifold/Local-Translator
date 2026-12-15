@@ -65,5 +65,11 @@ The output includes `Translator.exe`, `Translator.Service.exe`, language packs, 
 - `src/LocalTranslator.Service` owns the local control endpoint, translation API, scheduling, and llama.cpp process lifetime.
 - `src/LocalTranslator.PortableAssets` resolves model and runtime paths relative to each executable.
 - `scripts` contains the portable publishing script and API acceptance harness.
-- `artifacts/release` contains the current portable release. `artifacts/verification` contains test evidence. Historical builds are under `artifacts/archive`.
+- `artifacts/release` contains the current portable release. `artifacts/verification` contains local test evidence.
 - [Implementation plan](IMPLEMENTATION_PLAN.md) documents the delivery and acceptance requirements.
+
+## Local storage and Git
+
+Use Git commits to record source changes. Git ignores `artifacts/`, build outputs and GGUF files. After cloning, supply the [models and runtime](IMPLEMENTATION_PLAN.md#model-and-runtime) before publishing. Keep the model cache and the release's llama.cpp runtime when removing old builds.
+
+The publisher copies models into each new portable build. Local copies on the same volume can share space through hard links. If the cache and release are linked, replace a model with a new file. Writing in place changes both paths.
