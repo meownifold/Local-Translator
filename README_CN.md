@@ -51,13 +51,27 @@ Invoke-RestMethod 'http://127.0.0.1:18765/v3/projects/local:translateText' `
 
 ## 从源码发布
 
-在项目根目录打开 PowerShell，指定一个尚不存在的输出目录。依赖项通过配置的 NuGet 源或本地缓存还原。
+默认从 `artifacts/release/Translator` 读取 `models` 中的模型和 `runtime/llama.cpp` 中的运行时。首次克隆后，请按[模型和运行时清单](IMPLEMENTATION_PLAN.md#model-and-runtime)准备这些文件。以下命令在项目根目录的 PowerShell 中运行。
+
+### 日常更新
+
+从托盘退出程序并停止服务，然后运行
+
+```powershell
+.\scripts\Publish-Portable.ps1 -UpdateLocal
+```
+
+脚本先在临时目录中编译界面和服务，成功后将程序文件更新到 `artifacts/release/Translator`。模型、llama.cpp 运行时、本地设置和额外的语言包会留在原位。回退代码版本时，切换到目标 Git 提交后重新构建即可。回退到不支持此参数的旧版本时，请使用该版本的打包命令并显式指定资源路径。
+
+### 生成独立便携包
+
+需要分发时，指定一个尚不存在的输出目录。
 
 ```powershell
 .\scripts\Publish-Portable.ps1 -OutputPath '.\artifacts\builds\win-x64'
 ```
 
-脚本默认从 `artifacts/model-cache` 读取两套模型，从 `artifacts/release/Translator/runtime/llama.cpp` 读取现有的 llama.cpp 运行时。这些默认路径相对于脚本解析。可用 `-RuntimePath` 指定另一份本地运行时，或加上 `-StandardOnly` 只打包 7B 模型。
+独立包会复制模型和运行时，默认包含两套模型。加上 `-StandardOnly` 可只打包 7B 模型。可用 `-ModelPath`、`-LightweightModelPath` 和 `-RuntimePath` 指定其他来源。打包完成后可以单独移动整个输出目录。
 
 ## 目录说明
 
@@ -67,14 +81,12 @@ Invoke-RestMethod 'http://127.0.0.1:18765/v3/projects/local:translateText' `
 | `src/LocalTranslator.Service` | 本地 API、任务调度和推理进程管理 |
 | `src/LocalTranslator.PortableAssets` | 解析便携目录下的模型和运行时路径 |
 | `scripts` | 发布脚本和 API 验收工具 |
-| `artifacts/model-cache` | 发布所用的模型缓存 |
-| `artifacts/release` | 当前便携版 |
+| `artifacts/release/Translator` | 本地程序、模型和运行时 |
+| `artifacts/builds` | 按需生成的独立便携包 |
 | `artifacts/verification` | 测试记录和模型对比 |
 
 [实施计划](IMPLEMENTATION_PLAN.md)
 
 ## 本地存储与 Git
 
-用 Git 提交记录源码变更。Git 会忽略 `artifacts/`、编译产物和 GGUF 文件。新克隆的仓库需要先准备[模型和运行时](IMPLEMENTATION_PLAN.md#model-and-runtime)才能发布。清理旧版本时，请保留模型缓存和当前便携版中的 llama.cpp 运行时。
-
-发布脚本会为每个新便携包复制模型。同一磁盘卷上的本地副本可以通过硬链接共享空间。如果缓存和便携版使用了硬链接，更新模型时请用新文件替换旧文件。原地写入会同时改变两处内容。
+Git 记录源码变更，忽略 `artifacts/`、编译产物和 GGUF 文件。清理旧包时请保留 `artifacts/release/Translator`，这里存放着本地唯一一份模型和推理运行时。

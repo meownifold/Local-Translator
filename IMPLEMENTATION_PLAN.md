@@ -10,8 +10,8 @@ WinUI, the Kestrel scheduler, and `llama-server` run in separate processes. The 
 
 | Asset | Source | Portable location |
 | --- | --- | --- |
-| Hy-MT3-7B Q8_0 | `artifacts/model-cache/Hy-MT3-7B-Q8_0.gguf` | `models\Hy-MT3-7B-Q8_0.gguf` |
-| Hy-MT3-1.8B Q4_K_M | `artifacts/model-cache/Hy-MT3-1.8B-Q4_K_M.gguf` | `models\Hy-MT3-1.8B-Q4_K_M.gguf` |
+| Hy-MT3-7B Q8_0 | `artifacts/release/Translator/models/Hy-MT3-7B-Q8_0.gguf` | `models\Hy-MT3-7B-Q8_0.gguf` |
+| Hy-MT3-1.8B Q4_K_M | `artifacts/release/Translator/models/Hy-MT3-1.8B-Q4_K_M.gguf` | `models\Hy-MT3-1.8B-Q4_K_M.gguf` |
 | llama.cpp b13002, Windows x64, CUDA 12.4 | `artifacts/release/Translator/runtime/llama.cpp` | `runtime\llama.cpp\` |
 
 | Model | Bytes | SHA-256 |

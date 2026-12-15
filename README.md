@@ -49,13 +49,27 @@ An optional `translator.settings.json` next to `Translator.Service.exe` supports
 
 ## Publish from source
 
-Run the following from the project root in PowerShell. Choose a new output directory. Package restore uses configured NuGet sources or the local cache.
+The default asset locations are `models` and `runtime/llama.cpp` under `artifacts/release/Translator`. After cloning, supply the [models and runtime](IMPLEMENTATION_PLAN.md#model-and-runtime). Run the following commands in PowerShell from the project root.
+
+### Update the local app
+
+Exit the tray app and stop the service before running this command.
+
+```powershell
+.\scripts\Publish-Portable.ps1 -UpdateLocal
+```
+
+The script stages both projects before installing the program files into `artifacts/release/Translator`. Models, the llama.cpp runtime, local settings and extra language packs stay in place. To roll back source changes, check out the desired Git revision and rebuild. For revisions that predate this option, use their packaging command with explicit asset paths.
+
+### Create a standalone package
+
+Choose a new output directory for distribution.
 
 ```powershell
 .\scripts\Publish-Portable.ps1 -OutputPath '.\artifacts\builds\win-x64'
 ```
 
-The publisher defaults to both GGUF files in `artifacts/model-cache` and the runtime in `artifacts/release/Translator/runtime/llama.cpp`. Input defaults resolve relative to the script directory. Pass `-RuntimePath` to supply another local llama.cpp runtime directory, or `-StandardOnly` to package only the 7B model.
+The publisher copies both models and the runtime into the new directory. Pass `-StandardOnly` to include only the 7B model. Override the asset sources with `-ModelPath`, `-LightweightModelPath` and `-RuntimePath` as needed.
 
 The output includes `Translator.exe`, `Translator.Service.exe`, language packs, the selected GGUF assets in `models`, and the complete `runtime\llama.cpp` directory. The standard model and llama.cpp runtime total about 10.2 GB before application and framework files. The lightweight model adds about 1.35 GB when included. [Tencent lightweight model files and license](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/tree/main)
 
@@ -70,6 +84,4 @@ The output includes `Translator.exe`, `Translator.Service.exe`, language packs, 
 
 ## Local storage and Git
 
-Use Git commits to record source changes. Git ignores `artifacts/`, build outputs and GGUF files. After cloning, supply the [models and runtime](IMPLEMENTATION_PLAN.md#model-and-runtime) before publishing. Keep the model cache and the release's llama.cpp runtime when removing old builds.
-
-The publisher copies models into each new portable build. Local copies on the same volume can share space through hard links. If the cache and release are linked, replace a model with a new file. Writing in place changes both paths.
+Use Git commits to record source changes. Git ignores `artifacts/`, build outputs and GGUF files. When removing old packages from `artifacts/builds`, keep `artifacts/release/Translator`. It holds the local copy of the models and inference runtime.
